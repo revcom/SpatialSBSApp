@@ -11,20 +11,20 @@
     ],
   },
   "files": [
-    { "kind": "folder", "path": "SpatialSBSApp", "target-membership": [ "SpatialSBSApp" ] },
+    { "kind": "folder", "path": "Santa3DApp", "target-membership": [ "Santa3DApp" ] },
     {
       "kind": "group",
       "name": "Products",
       "children": [
-        { "path": "<PRODUCTS>/SpatialSBSApp.app", "id": "9A8EDC8430D0AF7900E4928D", "type": "wrapper.application", "index": false },
+        { "path": "<PRODUCTS>/Santa3DApp.app", "id": "9A8EDC8430D0AF7900E4928D", "type": "wrapper.application", "index": false },
       ],
     },
   ],
   "targets": [
     {
-      "name": "SpatialSBSApp",
+      "name": "Santa3DApp",
       "id": "9A8EDC8330D0AF7900E4928D",
-      "product": "Products/SpatialSBSApp.app",
+      "product": "Products/Santa3DApp.app",
       "product-type": "application",
       "build-phases": [
         "compile-sources",
@@ -39,11 +39,13 @@
         "DEVELOPMENT_TEAM": "V56AP28S95",
         "ENABLE_PREVIEWS": "YES",
         "GENERATE_INFOPLIST_FILE": "YES",
+        "INFOPLIST_KEY_NSPhotoLibraryAddUsageDescription": "Stores 3D movie",
         "INFOPLIST_KEY_UIApplicationSceneManifest_Generation": "YES",
         "INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents": "YES",
         "INFOPLIST_KEY_UILaunchScreen_Generation": "YES",
         "INFOPLIST_KEY_UISupportedInterfaceOrientations_iPad": "UIInterfaceOrientationPortrait UIInterfaceOrientationPortraitUpsideDown UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight",
         "INFOPLIST_KEY_UISupportedInterfaceOrientations_iPhone": "UIInterfaceOrientationPortrait UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight",
+        "IPHONEOS_DEPLOYMENT_TARGET": "27.0",
         "LD_RUNPATH_SEARCH_PATHS": [
           "$(inherited)",
           "@executable_path/Frameworks",
