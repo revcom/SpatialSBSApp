@@ -10,63 +10,40 @@ import Combine
 
 @MainActor
 final class ExternalDisplayManager: ObservableObject {
-    @Published var isExternalDisplayConnected = false
-    private var externalWindow: UIWindow?
-    private weak var controller: SantaFlightController?
-    private var observers: [NSObjectProtocol] = []
+    static let shared = ExternalDisplayManager()
     
-    func bind(controller: SantaFlightController) {
-        self.controller = controller
-        
-        for scene in UIApplication.shared.connectedScenes {
-            if let windowScene = scene as? UIWindowScene,
-               windowScene.session.role == .windowExternalDisplayNonInteractive {
-                attachExternalWindow(to: windowScene)
-            }
-        }
-        
-        let connectObs = NotificationCenter.default.addObserver(
-            forName: UIScene.willConnectNotification,
-            object: nil,
-            queue: .main
-        ) { [weak self] notification in
-            guard let windowScene = notification.object as? UIWindowScene,
-                  windowScene.session.role == .windowExternalDisplayNonInteractive else { return }
-            MainActor.assumeIsolated {
-                self?.attachExternalWindow(to: windowScene)
-            }
-        }
-        
-        let disconnectObs = NotificationCenter.default.addObserver(
-            forName: UIScene.didDisconnectNotification,
-            object: nil,
-            queue: .main
-        ) { [weak self] notification in
-            guard let windowScene = notification.object as? UIWindowScene,
-                  windowScene.session.role == .windowExternalDisplayNonInteractive else { return }
-            MainActor.assumeIsolated {
-                self?.detachExternalWindow()
-            }
-        }
-        
-        observers = [connectObs, disconnectObs]
-    }
+    @Published var isExternalDisplayConnected: Bool = false
+    @Published var isExternalDisplayEnabled: Bool = true
+}
+
+final class ExternalDisplaySceneDelegate: UIResponder, UIWindowSceneDelegate {
+    var window: UIWindow?
     
-    private func attachExternalWindow(to windowScene: UIWindowScene) {
-        guard let controller else { return }
-        let window = UIWindow(windowScene: windowScene)
-        let tvRootView = SBSStereoViewport(controller: controller)
+    func scene(
+        _ scene: UIScene,
+        willConnectTo session: UISceneSession,
+        options connectionOptions: UIScene.ConnectionOptions
+    ) {
+        guard let windowScene = scene as? UIWindowScene else { return }
+        
+        let externalView = SBSStereoViewport(controller: AppDelegate.sharedController)
             .ignoresSafeArea()
             .background(Color.black)
-        window.rootViewController = UIHostingController(rootView: tvRootView)
-        window.isHidden = false
-        self.externalWindow = window
-        self.isExternalDisplayConnected = true
+            .persistentSystemOverlays(.hidden)
+        
+        let window = UIWindow(windowScene: windowScene)
+        window.rootViewController = UIHostingController(rootView: externalView)
+        self.window = window
+        window.makeKeyAndVisible()
+        
+        Task { @MainActor in
+            ExternalDisplayManager.shared.isExternalDisplayConnected = true
+        }
     }
     
-    private func detachExternalWindow() {
-        externalWindow?.isHidden = true
-        externalWindow = nil
-        isExternalDisplayConnected = false
+    func sceneDidDisconnect(_ scene: UIScene) {
+        Task { @MainActor in
+            ExternalDisplayManager.shared.isExternalDisplayConnected = false
+        }
     }
 }

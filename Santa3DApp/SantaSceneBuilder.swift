@@ -6,9 +6,10 @@
 //
 import SceneKit
 import UIKit
+import Combine
 
 @MainActor
-final class SantaFlightController {
+final class SantaFlightController: ObservableObject {
     let scene = SCNScene()
     let leftCameraNode = SCNNode()
     let rightCameraNode = SCNNode()

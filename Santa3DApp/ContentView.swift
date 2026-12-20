@@ -8,13 +8,13 @@ import SwiftUI
 import Combine
 
 struct ContentView: View {
-    @State private var controller = SantaFlightController()
+    @ObservedObject var controller: SantaFlightController
     @StateObject private var exporter = SBSVideoExporter()
     @StateObject private var audioEngine = SleighAudioEngine()
-    @StateObject private var externalDisplay = ExternalDisplayManager()
+    @StateObject private var externalDisplay = ExternalDisplayManager.shared
     
     @State private var isPlaying = true
-    @State private var isMuted = false
+    @State private var isMuted = true
     @State private var progress: Double = 0.0
     @State private var showControls = true
     
@@ -46,12 +46,22 @@ struct ContentView: View {
                                     .foregroundStyle(.white)
                                 
                                 if externalDisplay.isExternalDisplayConnected {
-                                    Label("3D TV LIVE", systemImage: "tv.fill")
+                                    Button {
+                                        externalDisplay.isExternalDisplayEnabled.toggle()
+                                    } label: {
+                                        Label(
+                                            externalDisplay.isExternalDisplayEnabled ? "3D TV LIVE" : "3D TV PAUSED",
+                                            systemImage: externalDisplay.isExternalDisplayEnabled ? "tv.fill" : "tv.slash"
+                                        )
                                         .font(.caption2.bold())
                                         .padding(.horizontal, 8)
                                         .padding(.vertical, 3)
-                                        .background(Color.green.opacity(0.85), in: Capsule())
+                                        .background(
+                                            (externalDisplay.isExternalDisplayEnabled ? Color.green : Color.orange).opacity(0.85),
+                                            in: Capsule()
+                                        )
                                         .foregroundStyle(.white)
+                                    }
                                 }
                             }
                             Text(externalDisplay.isExternalDisplayConnected
@@ -186,7 +196,6 @@ struct ContentView: View {
             }
         }
         .onAppear {
-            externalDisplay.bind(controller: controller)
             syncParameters()
             audioEngine.update(progress: progress, isPlaying: isPlaying && !isMuted)
         }
@@ -214,5 +223,5 @@ struct ContentView: View {
 }
 
 #Preview {
-    ContentView()
+    ContentView(controller: SantaFlightController())
 }
